@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000",
+  baseURL:
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://task-pilot-zav6.vercel.app",
 });
 
 export const uploadPDF = async (file) => {

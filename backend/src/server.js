@@ -29,6 +29,20 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Keep the health endpoint available without a database connection.
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("Database connection failed:", error.message);
+    res.status(503).json({
+      success: false,
+      message: "Database unavailable",
+    });
+  }
+});
+
 // Task routes
 app.use("/api/tasks", taskRoutes);
 app.use("/api/assistant", assistantRoutes);
@@ -37,20 +51,11 @@ app.use("/api/research", researchRoutes);
 app.get("/api/research/test",(req,res)=>{
   res.send("research route is working");
 })
-// Start server
-const PORT = process.env.PORT || 5000;
+module.exports = app;
 
-const startServer = async () => {
-  try {
-    await connectDB();
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error("Server startup failed:", error.message);
-    process.exit(1);
-  }
-};
-
-startServer();
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
